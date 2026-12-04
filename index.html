@@ -42,17 +42,18 @@
   :focus-visible { outline: 2px solid var(--te-blue); outline-offset: 3px; }
 
   /* ---------- Top taglines ---------- */
+  /* Figma 76:553 / 76:554: Azeret Mono Light 16/24, tracking -0.32px, boxes 183px and 296px wide */
   .tagline {
-    position: absolute; top: 40px; z-index: 2;
-    font-family: var(--mono); font-weight: 200;
-    font-size: clamp(13px, 1.25vw, 18px); line-height: 1.333;
+    position: absolute; top: 51px; z-index: 2;
+    font-family: var(--mono); font-weight: 300;
+    font-size: clamp(13px, 1.111vw, 16px); line-height: 1.5;
     letter-spacing: -0.02em; color: #000;
   }
-  .tagline--l { left: var(--gutter); width: 11em; }
-  .tagline--r { right: var(--gutter); width: 16.5em; text-align: right; }
+  .tagline--l { left: var(--gutter); width: 11.4375em; }
+  .tagline--r { right: var(--gutter); width: 18.5em; text-align: right; }
 
   /* ---------- Hero ---------- */
-  .page { position: relative; }
+  .page { position: relative; display: flow-root; }   /* keeps the hero's top margin inside .page, so tagline top values are measured from the page top */
   /* Figma: lockup is 776px wide, top edge at y=39 */
   .hero {
     width: min(776px, 92vw);
