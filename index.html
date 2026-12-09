@@ -164,7 +164,9 @@
     .hero { margin-top: 84px; }
     .issues { margin-top: 72px; gap: 72px; }
     .issue { grid-template-columns: 1fr; row-gap: 28px; }
-    .cover { aspect-ratio: 16 / 10; min-height: 0; }
+    /* align-self: start, not stretch: a stretched grid item whose only child is absolutely positioned
+       gets 0px height in newer WebKit (all iPhone browsers), which ignores aspect-ratio when stretching */
+    .cover { aspect-ratio: 16 / 10; min-height: 0; align-self: start; width: 100%; }
     .issue-body { gap: 28px; }
     .issue-title { font-size: 28px; }
     .rule { margin-top: 48px; }
