@@ -114,6 +114,16 @@
     content: ""; position: absolute; inset: -1px; pointer-events: none; border-radius: var(--radius);
     box-shadow: inset 0 0 22px 12px var(--bg), inset 0 0 8px 4px var(--bg), inset 0 0 0 2px var(--bg);
   }
+  /* Mist: no edge at all. The artwork dissolves into the page through two overlapping soft clouds.
+     Odd and even issues lean opposite ways so they feel related, not identical. Replaces the rounded
+     rectangle and its soft-edge shadow; the mask also clips the liquid canvas. */
+  .cover { background: transparent; border-radius: 0;
+    -webkit-mask: radial-gradient(ellipse 60% 67% at 44% 47%, #000 35%, transparent 72%), radial-gradient(ellipse 53% 58% at 62% 57%, #000 30%, transparent 70%);
+            mask: radial-gradient(ellipse 60% 67% at 44% 47%, #000 35%, transparent 72%), radial-gradient(ellipse 53% 58% at 62% 57%, #000 30%, transparent 70%); }
+  .issue:nth-child(even) .cover {
+    -webkit-mask: radial-gradient(ellipse 57.5% 63% at 58% 46%, #000 35%, transparent 72%), radial-gradient(ellipse 55% 60% at 40% 56%, #000 30%, transparent 70%);
+            mask: radial-gradient(ellipse 57.5% 63% at 58% 46%, #000 35%, transparent 72%), radial-gradient(ellipse 55% 60% at 40% 56%, #000 30%, transparent 70%); }
+  .cover::after { display: none; }
   .issue-body { display: flex; flex-direction: column; gap: 40px; }
   .issue-head { display: flex; flex-direction: column; gap: 8px; line-height: 28px; }
   .issue-no { font-family: var(--mono); font-weight: 300; font-size: 16px; letter-spacing: -0.01em; color: var(--te-black); }
