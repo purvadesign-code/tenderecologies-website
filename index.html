@@ -50,6 +50,7 @@
     letter-spacing: -0.02em; color: #000;
   }
   .tagline--l { left: var(--gutter); width: 11.4375em; }
+  .br-s { display: none; }   /* small-screen-only line breaks in the taglines */
   .tagline--r { right: var(--gutter); width: 18.5em; text-align: right; }
 
   /* ---------- Hero ---------- */
@@ -173,6 +174,11 @@
     .footer { margin-top: 96px; gap: 56px; }
   }
   @media (max-width: 480px) {
+    /* phones: side by side the two taglines read as one run-on line, so each becomes a short
+       three-line stack in its corner; the <br class="br-s"> breaks only exist at this size */
+    .br-s { display: inline; }
+    .tagline--l, .tagline--r { width: auto; }
+    .hero { margin-top: 96px; }
     .field { flex-wrap: wrap; }
     .field input { flex-basis: 100%; }
     .field button { width: 100%; }
@@ -214,8 +220,8 @@
   </filter>
 </svg>
 <div class="page">
-  <p class="tagline tagline--l">A journal of human capacities</p>
-  <p class="tagline tagline--r">- often dismissed, rarely named, always in use.</p>
+  <p class="tagline tagline--l">A journal<br class="br-s"> of human<br class="br-s"> capacities</p>
+  <p class="tagline tagline--r">- often dismissed,<br class="br-s"> rarely named,<br class="br-s"> always in use.</p>
 
   <header class="hero">
     <h1 class="logo" id="logo">
@@ -338,9 +344,24 @@
     raf = requestAnimationFrame(frame);
   }
   function setFlower(v) { if (reduce) return; target = v; if (!raf) raf = requestAnimationFrame(frame); }
-  logo.addEventListener('mouseenter', function () { setFlower(1); });
-  logo.addEventListener('mouseleave', function () { setFlower(0); });
+  logo.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') setFlower(1); });
+  logo.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') setFlower(0); });
+  logo.addEventListener('flou', function (e) { setFlower(e.detail); });
   if (demo) { amp = 1; setFlower(1); }
+
+  /* Touch screens: a tap (not a press or a scroll) plays the flou once: it eases in, holds, then settles.
+     Sent as a 'flou' event so the colour echoes below follow the same pulse. */
+  var TAP_HOLD = 1800, tapTimer = null, down = null;   // ms from the tap until the effect starts to settle
+  function pulse(v) { logo.dispatchEvent(new CustomEvent('flou', { detail: v })); }
+  logo.addEventListener('pointerdown', function (e) { down = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
+  logo.addEventListener('pointercancel', function () { down = null; });
+  logo.addEventListener('pointerup', function (e) {
+    if (!down) return;
+    var tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && e.timeStamp - down.t < 500;
+    down = null;
+    if (!tap) return;
+    pulse(1); clearTimeout(tapTimer); tapTimer = setTimeout(function () { pulse(0); }, TAP_HOLD);
+  });
 
   /* Issue titles: same recipe as the logo. Crisp title on top; rippling, offset ghost copy behind it */
   var turbT = document.getElementById('turb-t'), dispT = document.getElementById('disp-t'), blurT = document.getElementById('blur-t');
@@ -419,8 +440,9 @@
     raf = requestAnimationFrame(frame);
   }
   function set(v) { target = v; if (!raf) raf = requestAnimationFrame(frame); }
-  logo.addEventListener('mouseenter', function () { set(1); });
-  logo.addEventListener('mouseleave', function () { set(0); });
+  logo.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') set(1); });
+  logo.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') set(0); });
+  logo.addEventListener('flou', function (e) { set(e.detail); });
   if (location.search.indexOf('demo') > -1) { amp = 1; set(1); }
 })();
 </script>
@@ -513,8 +535,31 @@
       } else last = { x: x, y: y, t: now };
       cover.classList.add('live'); if (!raf) raf = requestAnimationFrame(draw);
     }
-    cover.addEventListener('pointermove', function (e) { var r = cover.getBoundingClientRect(); add(e.clientX - r.left, e.clientY - r.top, performance.now()); });
+    cover.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;                       // on touch screens a drag scrolls the page; taps are handled below
+      var r = cover.getBoundingClientRect(); add(e.clientX - r.left, e.clientY - r.top, performance.now());
+    });
     cover.addEventListener('pointerleave', function () { last = null; });
+
+    // Touch screens: a tap draws one quick stroke through the tap point, like a finger flicked through paint.
+    // Strokes alternate direction and tilt a little at random so repeated taps don't look identical.
+    var down = null, flip = false, TAP_LEN = 170, TAP_MS = 220;
+    cover.addEventListener('pointerdown', function (e) { down = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
+    cover.addEventListener('pointercancel', function () { down = null; });
+    cover.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      var tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && e.timeStamp - down.t < 500;
+      down = null;
+      if (!tap || !ready) return;
+      var r = cover.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      var dir = (flip = !flip) ? 1 : -1, ang = (Math.random() - .5) * .8, start = performance.now();
+      last = null;
+      (function stroke(now) {
+        var u = Math.min(1, (now - start) / TAP_MS), s = (u - .5) * TAP_LEN * dir, bow = Math.sin(u * Math.PI) * 18;
+        add(x + Math.cos(ang) * s - Math.sin(ang) * bow, y + Math.sin(ang) * s + Math.cos(ang) * bow, now);
+        if (u < 1) requestAnimationFrame(stroke); else last = null;
+      })(start);
+    });
 
     function draw(now) {
       pts = pts.filter(function (p) { return now - p.t < K.heal * 1000; });
